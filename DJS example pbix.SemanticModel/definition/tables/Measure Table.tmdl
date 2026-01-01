@@ -1,0 +1,180 @@
+table 'Measure Table'
+	lineageTag: c8614756-5d60-4df2-ac90-ac7486b73881
+
+	measure 'Return Quantity' = sum('Returns Data'[ReturnQuantity])
+		formatString: #,0
+		lineageTag: c61f84a5-7df5-491d-9c48-3d3289a4b5b9
+
+	measure 'Average Retail Price' = AVERAGE('Product Lookup'[ProductPrice])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 248567bb-aa2f-470b-8cc5-c8eb0e793498
+
+	measure 'Num Returns' = COUNT('Returns Data'[ReturnQuantity])
+		formatString: 0
+		lineageTag: 4fc4d741-67ab-4a4e-8127-a0f96e78186c
+
+	measure Orders = DISTINCTCOUNT('Sales Data'[OrderNumber])
+		formatString: 0
+		lineageTag: 6958f9d6-4b1f-4ec1-9088-82e713060bf8
+
+	measure 'Total Customer' = DISTINCTCOUNT('Sales Data'[CustomerKey])
+		formatString: 0
+		lineageTag: 22993c27-423c-4ee7-acf9-5d239da2f40d
+
+	measure 'Sales Quantity' = sum('Sales Data'[OrderQuantity])
+		formatString: 0
+		lineageTag: 3456bef2-c1a0-4fb3-8e93-c37f92ce394a
+
+	measure 'Return %' = [Return Quantity]/[Sales Quantity]
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 53782c0b-c779-4230-b553-95fff1c20dc4
+
+	measure 'Bulk Orders' =
+			
+			CALCULATE(
+			    [Orders], 'Sales Data'[OrderQuantity] > 1
+			)
+		formatString: 0
+		lineageTag: f04c3ca8-7684-41f4-9bb9-45ab0a3cf4f3
+
+	measure 'Weekend Orders' =
+			
+			CALCULATE([Orders], 'Calendar Lookup'[Weekend] = "Yes")
+		formatString: 0
+		lineageTag: 80cd2b56-e7ce-44ee-8d5d-a059be444d4a
+
+	measure 'Bike returns' = CALCULATE([Return Quantity], 'Product Categories Lookup'[Category Name] = "Bikes")
+		formatString: 0
+		lineageTag: 572ffd86-1977-4004-b489-cfcae0c36401
+
+	measure 'Return Rate Bikes' = CALCULATE([Return %], 'Product Categories Lookup'[Category Name] = "bikes")
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: ddf2a499-bd8c-415e-9b42-e870037849f3
+
+	measure 'Bike Sales' = CALCULATE([Sales Quantity], 'Product Categories Lookup'[Category Name] = "bikes")
+		formatString: 0
+		lineageTag: 00cadba3-5e38-4789-a0e2-7915faba980b
+
+	measure 'All orders' =
+			
+			CALCULATE([Orders], ALL('Sales Data'))
+		formatString: 0
+		lineageTag: 29641173-ad11-4971-96ff-6a2c4d775ddb
+
+	measure 'Percentage Orders' =
+			DIVIDE(
+			    [Orders],[All orders]
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: f20bd320-f9eb-4bba-9375-b3e086f09070
+
+	measure 'Overal Average Price' =
+			CALCULATE(
+			    AVERAGE('Product Lookup'[ProductPrice]), ALL('Product Lookup'))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 0016d692-076c-4ea9-8f77-5bfee8b0d58f
+
+	measure 'Revenue Per Customer' = [Revenue]/[Total Customer]
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: faf77b00-4a31-43cb-aad0-da802a837489
+
+	measure 'Quantity Sold' = SUM('Sales Data'[OrderQuantity])
+		lineageTag: 2fb53350-f0ee-43c9-ad02-5f5a30f6d185
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Revenue =
+			
+			SUMX('Sales Data', RELATED('Product Lookup'[ProductPrice]) * 'Sales Data'[OrderQuantity])
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 2cc2f4a9-c22b-4223-9c3f-6f0962218b4d
+
+	measure 'Total Cost' = SUMX('Sales Data', RELATED('Product Lookup'[ProductCost]) * 'Sales Data'[OrderQuantity])
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 96dea2d9-8d27-4fd0-aaf5-37c62ba79844
+
+	measure 'Total Profit' = [Revenue] - [Total Cost]
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 656a723d-1472-422a-9448-a1dff58f8529
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'YTD revenue' = CALCULATE( [Revenue], DATESYTD('Calendar Lookup'[Date]))
+		lineageTag: 7287f4f5-1ff7-4367-9496-190901eafba0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Previous Month Returns' = CALCULATE([Num Returns],DATEADD('Calendar Lookup'[Date],-1,MONTH))
+		formatString: 0
+		lineageTag: a5439b18-711f-4001-a5b4-880bde4755e2
+
+	measure 'Previous Month Orders' = CALCULATE([Orders],DATEADD('Calendar Lookup'[Date],-1,MONTH))
+		formatString: 0
+		lineageTag: d411c476-46eb-41e7-bc23-06bfb7903ba3
+
+	measure 'Previous Month Profit' = CALCULATE([Total Profit],DATEADD('Calendar Lookup'[Date],-1,MONTH))
+		lineageTag: 51b5e5d3-b97c-4405-b46e-dc697ccdd8db
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Order Target' = [Previous Month Orders] * 1.10
+		lineageTag: d090d056-61c8-4b0d-a379-c84dcb00a21c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Profit Target' = [Previous Month Profit] * 1.1
+		lineageTag: d3278720-8267-41b2-ac20-3980c88a9cda
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '90days rolling profit' = CALCULATE([Total Profit],DATESINPERIOD('Calendar Lookup'[Date], MAX('Calendar Lookup'[Date]),-90,DAY))
+		lineageTag: 412316c2-006a-4ffb-b559-90891e40f822
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Previous Month Rev' = CALCULATE([Revenue],DATEADD('Calendar Lookup'[Date],-1,MONTH))
+		lineageTag: 9620cbd6-b7d8-47bd-9685-5e831224dbdc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Unique Customers' = DISTINCTCOUNT('Sales Data'[CustomerKey])
+		formatString: 0
+		lineageTag: 3a2c85b8-f911-4f7a-b049-5db52d77d3a7
+
+	measure 'Revenue Target' = [Previous Month Rev] * 1.1
+		lineageTag: 9adff644-d55e-4290-a010-b845d40fde94
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Order Target Gap' = [Profit Target] - [Total Profit]
+		lineageTag: 9aeabe69-3e5d-4a65-8b1d-0a8f48a2a87b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Revenue Target Gap' = [Revenue Target] - [Revenue]
+		lineageTag: 5c8c8d8e-7e5e-463a-a805-4d5cd0d00c25
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Measure
+		lineageTag: 90138131-9678-46b9-aff0-3d9fcd5ac879
+
+		annotation 43dbc3e8-3a1c-4b6f-9923-b49ff7d6691c = True
+
+	measure 'Profit Target Gap' = [Profit Target]- [Total Profit]
+		lineageTag: b712381f-14e9-4ae5-a581-ef9993da03c4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Measure Table' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+

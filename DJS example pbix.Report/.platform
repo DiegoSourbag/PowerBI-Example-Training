@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "DJS example pbix"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "cc19d0b9-558f-421a-8d70-09fdf53b318f"
+  }
+}

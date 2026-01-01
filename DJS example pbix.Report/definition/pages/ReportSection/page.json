@@ -1,0 +1,80 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "ReportSection",
+  "displayName": "Exec Dashboard",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "pageBinding": {
+    "name": "Pod",
+    "type": "Default",
+    "parameters": []
+  },
+  "visualInteractions": [
+    {
+      "source": "fd698698b15fb6e50996",
+      "target": "f1174f4adeb0b78fa769",
+      "type": "HighlightFilter"
+    },
+    {
+      "source": "7ef7cb0dec3f16e80741",
+      "target": "f1174f4adeb0b78fa769",
+      "type": "DataFilter"
+    },
+    {
+      "source": "7ef7cb0dec3f16e80741",
+      "target": "b8cd59c39f03abc7ad58",
+      "type": "NoFilter"
+    },
+    {
+      "source": "7ef7cb0dec3f16e80741",
+      "target": "77d58e141f53010205d1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "fd698698b15fb6e50996",
+      "target": "b8cd59c39f03abc7ad58",
+      "type": "NoFilter"
+    },
+    {
+      "source": "fd698698b15fb6e50996",
+      "target": "77d58e141f53010205d1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "fd698698b15fb6e50996",
+      "target": "ba94a992956505b50bbe",
+      "type": "NoFilter"
+    },
+    {
+      "source": "fd698698b15fb6e50996",
+      "target": "b1f4b0f80ef75610392d",
+      "type": "NoFilter"
+    },
+    {
+      "source": "fd698698b15fb6e50996",
+      "target": "a155b3e3191827b8e081",
+      "type": "NoFilter"
+    },
+    {
+      "source": "fd698698b15fb6e50996",
+      "target": "1e214becca5bed0d215a",
+      "type": "NoFilter"
+    },
+    {
+      "source": "fd698698b15fb6e50996",
+      "target": "6796f22e5c5cb90eca76",
+      "type": "NoFilter"
+    },
+    {
+      "source": "fd698698b15fb6e50996",
+      "target": "664fa5558a667964f298",
+      "type": "NoFilter"
+    },
+    {
+      "source": "fd698698b15fb6e50996",
+      "target": "6346833c9bcfb2bf073b",
+      "type": "NoFilter"
+    }
+  ]
+}

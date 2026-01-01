@@ -1,0 +1,177 @@
+table 'Customer Lookup'
+	lineageTag: 3a3d1bdb-cb79-4b30-b6b7-e1bea80d246c
+
+	column CustomerKey
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 98f785d3-a004-470a-94b8-5d02d0cc33da
+		summarizeBy: none
+		sourceColumn: CustomerKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Prefix
+		dataType: string
+		lineageTag: d018d135-e52f-43db-aff7-2d3c90a26603
+		summarizeBy: none
+		sourceColumn: Prefix
+
+		annotation SummarizationSetBy = Automatic
+
+	column FirstName
+		dataType: string
+		lineageTag: dbb9d706-284e-4efa-a61e-3ae5a1fb250b
+		summarizeBy: none
+		sourceColumn: FirstName
+
+		annotation SummarizationSetBy = Automatic
+
+	column LastName
+		dataType: string
+		lineageTag: f88a5079-caf9-48ed-af6e-60e88d72a486
+		summarizeBy: none
+		sourceColumn: LastName
+
+		annotation SummarizationSetBy = Automatic
+
+	column BirthDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 6815e9b0-0ed2-4e55-a8f5-2879135e7c98
+		summarizeBy: none
+		sourceColumn: BirthDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column MaritalStatus
+		dataType: string
+		lineageTag: dd08bde4-180a-4c11-85a6-dccb47e14cc4
+		summarizeBy: none
+		sourceColumn: MaritalStatus
+
+		annotation SummarizationSetBy = Automatic
+
+	column Gender
+		dataType: string
+		lineageTag: aae3b19e-bcb9-4663-a3a8-a8f66208ffb0
+		summarizeBy: none
+		sourceColumn: Gender
+
+		annotation SummarizationSetBy = Automatic
+
+	column EmailAddress
+		dataType: string
+		lineageTag: f7bdd0b4-b30d-4e79-94b7-fbc8de1c23c6
+		summarizeBy: none
+		sourceColumn: EmailAddress
+
+		annotation SummarizationSetBy = Automatic
+
+	column AnnualIncome
+		dataType: int64
+		formatString: 0
+		lineageTag: fb8cef5c-7bf2-43ff-8f9c-c89988bbb6dc
+		summarizeBy: none
+		sourceColumn: AnnualIncome
+
+		annotation SummarizationSetBy = Automatic
+
+	column TotalChildren
+		dataType: int64
+		formatString: 0
+		lineageTag: 41643de7-cc04-4711-bf05-e7efc9f52de7
+		summarizeBy: none
+		sourceColumn: TotalChildren
+
+		annotation SummarizationSetBy = Automatic
+
+	column EducationLevel
+		dataType: string
+		lineageTag: 81c6ddfe-d6e8-47b3-9562-5d0b9b0989f3
+		summarizeBy: none
+		sourceColumn: EducationLevel
+
+		annotation SummarizationSetBy = Automatic
+
+	column Occupation
+		dataType: string
+		lineageTag: abd32674-b352-41fd-9200-aa720ddcfdfa
+		summarizeBy: none
+		sourceColumn: Occupation
+
+		annotation SummarizationSetBy = Automatic
+
+	column HomeOwner
+		dataType: string
+		lineageTag: f6006e7f-7455-44b0-af68-a66195f6c42e
+		summarizeBy: none
+		sourceColumn: HomeOwner
+
+		annotation SummarizationSetBy = Automatic
+
+	column FullName
+		dataType: string
+		lineageTag: 57360c1e-32cc-4ca4-b8d2-2db0db2b9812
+		summarizeBy: none
+		sourceColumn: FullName
+
+		annotation SummarizationSetBy = Automatic
+
+	column DomainName
+		dataType: string
+		lineageTag: d4b52d65-373d-48aa-92c1-248598a80d19
+		summarizeBy: none
+		sourceColumn: DomainName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Parent = IF('Customer Lookup'[TotalChildren]>0,"Yes","No")
+		lineageTag: fb1907ca-3284-4c20-b3ff-4d1abf63d03d
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer Priority' =
+			SWITCH(TRUE(),
+			'Customer Lookup'[AnnualIncome] >= 150000, "Very High",
+			'Customer Lookup'[AnnualIncome] >= 100000, "High",
+			'Customer Lookup'[AnnualIncome] >= 50000, "Average", "Low")
+		lineageTag: 2c1a01ce-56d5-407b-8879-831b612cecc0
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column BirthYear = YEAR('Customer Lookup'[BirthDate])
+		formatString: 0
+		lineageTag: 1a1ac2b0-016d-42c2-9287-e71b3fafaca5
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Customer Lookup' = m
+		mode: import
+		source =
+				let
+				    Bron = Csv.Document(File.Contents("C:\Users\Gebruiker" & "\OneDrive - Universiteit Leiden\AdventureWorks Raw Data\AdventureWorks Customer Lookup.csv"),[Delimiter=",", Columns=13, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Headers met verhoogd niveau" = Table.PromoteHeaders(Bron, [PromoteAllScalars=true]),
+				    #"Type gewijzigd" = Table.TransformColumnTypes(#"Headers met verhoogd niveau",{{"CustomerKey", Int64.Type}, {"Prefix", type text}, {"FirstName", type text}, {"LastName", type text}, {"BirthDate", type date}, {"MaritalStatus", type text}, {"Gender", type text}, {"EmailAddress", type text}, {"AnnualIncome", Int64.Type}, {"TotalChildren", Int64.Type}, {"EducationLevel", type text}, {"Occupation", type text}, {"HomeOwner", type text}}),
+				    #"Fouten verwijderd" = Table.RemoveRowsWithErrors(#"Type gewijzigd", {"CustomerKey"}),
+				    #"Elke woord met een hoofdletter" = Table.TransformColumns(#"Fouten verwijderd",{{"Prefix", Text.Proper, type text}, {"LastName", Text.Proper, type text}, {"FirstName", Text.Proper, type text}}),
+				    #"Samengevoegde kolom ingevoegd" = Table.AddColumn(#"Elke woord met een hoofdletter", "FullName", each Text.Combine({[Prefix], [FirstName], [LastName]}, " "), type text),
+				    #"Ingevoegde tekst achter scheidingsteken" = Table.AddColumn(#"Samengevoegde kolom ingevoegd", "Tekst achter scheidingsteken", each Text.AfterDelimiter([EmailAddress], "@"), type text),
+				    #"Namen van kolommen gewijzigd" = Table.RenameColumns(#"Ingevoegde tekst achter scheidingsteken",{{"Tekst achter scheidingsteken", "DomainName"}}),
+				    #"Volgorde van kolommen gewijzigd" = Table.ReorderColumns(#"Namen van kolommen gewijzigd",{"CustomerKey", "Prefix", "FirstName", "LastName", "BirthDate", "MaritalStatus", "Gender", "EmailAddress", "DomainName", "AnnualIncome", "TotalChildren", "EducationLevel", "Occupation", "HomeOwner", "FullName"}),
+				    #"Elke woord met een hoofdletter1" = Table.TransformColumns(#"Volgorde van kolommen gewijzigd",{{"DomainName", Text.Proper, type text}}),
+				    #"Geëxtraheerde tekst vóór scheidingsteken" = Table.TransformColumns(#"Elke woord met een hoofdletter1", {{"DomainName", each Text.BeforeDelimiter(_, "."), type text}}),
+				    #"Waarde vervangen" = Table.ReplaceValue(#"Geëxtraheerde tekst vóór scheidingsteken","-"," ",Replacer.ReplaceText,{"DomainName"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Waarde vervangen", each [CustomerKey] <> null and [CustomerKey] <> "")
+				in
+				    #"Filtered Rows"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

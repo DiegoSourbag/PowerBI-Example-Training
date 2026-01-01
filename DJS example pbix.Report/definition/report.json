@@ -1,0 +1,124 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.0.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "CY23SU04",
+      "reportVersionAtImport": {
+        "visual": "1.8.82",
+        "report": "2.0.82",
+        "page": "1.3.82"
+      },
+      "type": "SharedResources"
+    }
+  },
+  "objects": {
+    "section": [
+      {
+        "properties": {
+          "verticalAlignment": {
+            "expr": {
+              "Literal": {
+                "Value": "'Top'"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "resourcePackages": [
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "Customer_Icon3012151642519161.png",
+          "path": "Customer_Icon3012151642519161.png",
+          "type": "Image"
+        },
+        {
+          "name": "Dashboard_Icon7802847314234087.png",
+          "path": "Dashboard_Icon7802847314234087.png",
+          "type": "Image"
+        },
+        {
+          "name": "DiegoSourbag9840494931417462.png",
+          "path": "DiegoSourbag9840494931417462.png",
+          "type": "Image"
+        },
+        {
+          "name": "DJS10409071045059193.png",
+          "path": "DJS10409071045059193.png",
+          "type": "Image"
+        },
+        {
+          "name": "Filter_Icon8041072842207468.png",
+          "path": "Filter_Icon8041072842207468.png",
+          "type": "Image"
+        },
+        {
+          "name": "Map_Icon35192855629987063.png",
+          "path": "Map_Icon35192855629987063.png",
+          "type": "Image"
+        },
+        {
+          "name": "Map_Icon45012319708238957.png",
+          "path": "Map_Icon45012319708238957.png",
+          "type": "Image"
+        },
+        {
+          "name": "Product_Icon14134228574727792.png",
+          "path": "Product_Icon14134228574727792.png",
+          "type": "Image"
+        },
+        {
+          "name": "Product_Icon3908770385633249.png",
+          "path": "Product_Icon3908770385633249.png",
+          "type": "Image"
+        }
+      ]
+    },
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "CY23SU04",
+          "path": "BaseThemes/CY23SU04.json",
+          "type": "BaseTheme"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "exportDataMode": "AllowSummarized",
+    "defaultFilterActionIsDataFilter": true,
+    "defaultDrillFilterOtherVisuals": true,
+    "allowChangeFilterTypes": true,
+    "allowInlineExploration": true,
+    "useDefaultAggregateDisplayName": true,
+    "customMemoryLimit": "1048576",
+    "customTimeoutLimit": "225"
+  },
+  "slowDataSourceSettings": {
+    "isCrossHighlightingDisabled": false,
+    "isSlicerSelectionsButtonEnabled": false,
+    "isFilterSelectionsButtonEnabled": false,
+    "isFieldWellButtonEnabled": false,
+    "isApplyAllButtonEnabled": false
+  }
+}

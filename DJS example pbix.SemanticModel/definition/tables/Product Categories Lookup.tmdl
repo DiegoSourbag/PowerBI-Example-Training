@@ -1,0 +1,36 @@
+table 'Product Categories Lookup'
+	lineageTag: 7fbfdbf8-a058-485b-a6d0-f3b2aeb88366
+
+	column ProductCategoryKey
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 233a5d70-ea14-4cc3-a617-b8957ab811c1
+		summarizeBy: none
+		sourceColumn: ProductCategoryKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Category Name'
+		dataType: string
+		lineageTag: d8183fd5-43cd-4ce0-bea1-82df25aa4b15
+		summarizeBy: none
+		sourceColumn: Category Name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Product Categories Lookup' = m
+		mode: import
+		source =
+				let
+				    Bron = Csv.Document(File.Contents("C:\Users\Gebruiker" & "\OneDrive - Universiteit Leiden\AdventureWorks Raw Data\AdventureWorks Product Categories Lookup.csv"),[Delimiter=",", Columns=2, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Headers met verhoogd niveau" = Table.PromoteHeaders(Bron, [PromoteAllScalars=true]),
+				    #"Type gewijzigd" = Table.TransformColumnTypes(#"Headers met verhoogd niveau",{{"ProductCategoryKey", Int64.Type}, {"CategoryName", type text}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Type gewijzigd",{{"CategoryName", "Category Name"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

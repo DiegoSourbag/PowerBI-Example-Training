@@ -1,0 +1,143 @@
+table 'Calendar Lookup'
+	lineageTag: 8be3e6d6-369e-4386-aff2-28f568d8e964
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: b6d49ba5-9a1e-4f7a-9790-c426da82fdea
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Naam van de dag'
+		dataType: string
+		lineageTag: 7973b541-4f2d-4fb8-a6d1-df20b64b1f9a
+		summarizeBy: none
+		sourceColumn: Naam van de dag
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Begin van de week'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: fb843e35-d898-4569-8d58-17f7f371873a
+		summarizeBy: none
+		sourceColumn: Begin van de week
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Begin van de maand'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: c33e01df-3e14-4ea9-9ae6-6366dcbee596
+		summarizeBy: none
+		sourceColumn: Begin van de maand
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Naam van de maand'
+		dataType: string
+		lineageTag: 4e1b682f-2998-4201-9c7c-d821daf5017f
+		summarizeBy: none
+		sourceColumn: Naam van de maand
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: int64
+		formatString: 0
+		lineageTag: 5a7b4e67-3f65-4158-8c50-371edf58da65
+		summarizeBy: sum
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Start of Year'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 8534e1b2-cb9e-4aac-855c-6d80a96bf4d0
+		summarizeBy: none
+		sourceColumn: Start of Year
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 879c6ac0-1b22-49e5-8ea4-7953887e159e
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day of Week' =
+			
+			WEEKDAY('Calendar Lookup'[Date], 2)
+		formatString: 0
+		lineageTag: cb5eb535-7030-45ef-9efa-24e0fd889b30
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Weekend = ```
+			
+			IF(WEEKDAY('Calendar Lookup'[Date],2) = 6 || WEEKDAY('Calendar Lookup'[Date],2) = 7, "Yes", "No") 
+			```
+		lineageTag: ad32ea45-b901-4ceb-ba0b-0b6f304519d7
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Start of Year Hierarchy'
+		lineageTag: 071444ef-fa4e-4264-8965-68b519f2bb3b
+
+		level 'Start of Year'
+			lineageTag: 99650c07-ecbe-4fea-bdd0-2610132241fd
+			column: 'Start of Year'
+
+		level 'Begin van de maand'
+			lineageTag: 979f1ce1-8c69-441a-880e-8672b2b1e570
+			column: 'Begin van de maand'
+
+		level 'Begin van de week'
+			lineageTag: 04f4ac1c-483f-49fc-9c84-afb27c9d87d1
+			column: 'Begin van de week'
+
+		level Date
+			lineageTag: 04fed863-1d7b-4067-9730-eb7c4b880716
+			column: Date
+
+	partition 'Calendar Lookup' = m
+		mode: import
+		source =
+				let
+				    Bron = Csv.Document(File.Contents("C:\Users\Gebruiker" & "\OneDrive - Universiteit Leiden\AdventureWorks Raw Data\AdventureWorks Calendar Lookup.csv"),[Delimiter=",", Columns=1, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Headers met verhoogd niveau" = Table.PromoteHeaders(Bron, [PromoteAllScalars=true]),
+				    #"Type gewijzigd" = Table.TransformColumnTypes(#"Headers met verhoogd niveau",{{"Date", type date}}),
+				    #"Dag ingevoegd" = Table.AddColumn(#"Type gewijzigd", "Dag", each Date.Day([Date]), Int64.Type),
+				    #"Kolommen verwijderd" = Table.RemoveColumns(#"Dag ingevoegd",{"Dag"}),
+				    #"Ingevoegde naam van de dag" = Table.AddColumn(#"Kolommen verwijderd", "Naam van de dag", each Date.DayOfWeekName([Date]), type text),
+				    #"Begin van week ingevoegd" = Table.AddColumn(#"Ingevoegde naam van de dag", "Begin van de week", each Date.StartOfWeek([Date]), type date),
+				    #"Begin van maand ingevoegd" = Table.AddColumn(#"Begin van week ingevoegd", "Begin van de maand", each Date.StartOfMonth([Date]), type date),
+				    #"Ingevoegde naam van de maand" = Table.AddColumn(#"Begin van maand ingevoegd", "Naam van de maand", each Date.MonthName([Date]), type text),
+				    #"Inserted Start of Year" = Table.AddColumn(#"Ingevoegde naam van de maand", "Start of Year", each Date.StartOfYear([Date]), type date),
+				    #"Inserted Year" = Table.AddColumn(#"Inserted Start of Year", "Year", each Date.Year([Date]), Int64.Type),
+				    #"Inserted Month" = Table.AddColumn(#"Inserted Year", "Month", each Date.Month([Date]), Int64.Type),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Inserted Month",{"Date", "Naam van de dag", "Begin van de week", "Begin van de maand", "Month", "Naam van de maand", "Start of Year", "Year"})
+				in
+				    #"Reordered Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

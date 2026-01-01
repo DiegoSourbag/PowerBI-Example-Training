@@ -1,0 +1,132 @@
+table 'Product Lookup'
+	lineageTag: f8e49dec-e79f-483e-b619-c664fa392593
+
+	column ProductKey
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: fdefacd2-928f-4857-8bd6-563187d29191
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductSubcategoryKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 3643b79f-e649-42b1-a3c6-c7364e2c250d
+		summarizeBy: none
+		sourceColumn: ProductSubcategoryKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductSKU
+		dataType: string
+		lineageTag: 01a5aa71-df90-44fd-82d1-93de1fe2e5f8
+		summarizeBy: none
+		sourceColumn: ProductSKU
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductName
+		dataType: string
+		lineageTag: 0cea9efb-00a6-4da4-8ac0-bd3e53adf826
+		summarizeBy: none
+		sourceColumn: ProductName
+
+		annotation SummarizationSetBy = Automatic
+
+	column ModelName
+		dataType: string
+		lineageTag: d8a26fa9-8e18-4780-866c-67199c342e83
+		summarizeBy: none
+		sourceColumn: ModelName
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductDescription
+		dataType: string
+		lineageTag: 092fb1ae-7120-47ff-b737-c36961e45f11
+		summarizeBy: none
+		sourceColumn: ProductDescription
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductColor
+		dataType: string
+		lineageTag: 59932363-6cd8-46be-9a1c-675f349dbacd
+		summarizeBy: none
+		sourceColumn: ProductColor
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductStyle
+		dataType: string
+		lineageTag: e405cfd5-fc42-4a9d-8582-8947c722619b
+		summarizeBy: none
+		sourceColumn: ProductStyle
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductCost
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 729ce5b6-3444-4c22-b266-62fd7ea49189
+		summarizeBy: sum
+		sourceColumn: ProductCost
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductPrice
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: d1f2efa8-450c-40bb-b33b-b0d3454ca5d8
+		summarizeBy: sum
+		sourceColumn: ProductPrice
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column SKUType
+		dataType: string
+		lineageTag: de387b4c-706e-4add-b291-50feb9bcdcc8
+		summarizeBy: none
+		sourceColumn: SKUType
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Product Lookup' = m
+		mode: import
+		source =
+				let
+				    Bron = Csv.Document(File.Contents("C:\Users\Gebruiker" & "\OneDrive - Universiteit Leiden\AdventureWorks Raw Data\AdventureWorks Product Lookup.csv"),[Delimiter=",", Columns=11, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Headers met verhoogd niveau" = Table.PromoteHeaders(Bron, [PromoteAllScalars=true]),
+				    #"Type gewijzigd1" = Table.TransformColumnTypes(#"Headers met verhoogd niveau",{{"ProductCost", Currency.Type}, {"ProductPrice", Currency.Type}, {"ProductKey", Int64.Type}, {"ProductSubcategoryKey", Int64.Type}}),
+				    #"Type gewijzigd" = Table.TransformColumnTypes(#"Type gewijzigd1",{{"ProductKey", Int64.Type}, {"ProductSubcategoryKey", Int64.Type}, {"ProductSKU", type text}, {"ProductName", type text}, {"ModelName", type text}, {"ProductDescription", type text}, {"ProductColor", type text}, {"ProductSize", type text}, {"ProductStyle", type text}, {"ProductCost", type number}, {"ProductPrice", type number}}),
+				    #"Kolommen verwijderd" = Table.RemoveColumns(#"Type gewijzigd",{"ProductSize"}),
+				    #"Kolom gedupliceerd" = Table.AddColumn(#"Kolommen verwijderd", "SkuType", each [ProductSKU], type text),
+				    #"Volgorde van kolommen gewijzigd" = Table.ReorderColumns(#"Kolom gedupliceerd",{"ProductKey", "ProductSubcategoryKey", "SkuType", "ProductSKU", "ProductName", "ModelName", "ProductDescription", "ProductColor", "ProductStyle", "ProductCost", "ProductPrice"}),
+				    #"Kolommen verwijderd1" = Table.RemoveColumns(#"Volgorde van kolommen gewijzigd",{"SkuType"}),
+				    #"Kolom gedupliceerd1" = Table.AddColumn(#"Kolommen verwijderd1", "SKUType", each [ProductSKU], type text),
+				    #"Kolom splitsen op scheidingsteken" = Table.SplitColumn(#"Kolom gedupliceerd1", "SKUType", Splitter.SplitTextByDelimiter("-", QuoteStyle.Csv), {"SKUType.1", "SKUType.2", "SKUType.3"}),
+				    #"Type gewijzigd2" = Table.TransformColumnTypes(#"Kolom splitsen op scheidingsteken",{{"SKUType.1", type text}, {"SKUType.2", type text}, {"SKUType.3", type text}}),
+				    #"Kolommen verwijderd2" = Table.RemoveColumns(#"Type gewijzigd2",{"SKUType.1", "SKUType.2"}),
+				    #"Waarde vervangen" = Table.ReplaceValue(#"Kolommen verwijderd2",null,"N/A",Replacer.ReplaceValue,{"SKUType.3"}),
+				    #"Namen van kolommen gewijzigd" = Table.RenameColumns(#"Waarde vervangen",{{"SKUType.3", "SKUType"}}),
+				    #"Volgorde van kolommen gewijzigd1" = Table.ReorderColumns(#"Namen van kolommen gewijzigd",{"ProductKey", "ProductSubcategoryKey", "SKUType", "ProductSKU", "ProductName", "ModelName", "ProductDescription", "ProductColor", "ProductStyle", "ProductCost", "ProductPrice"}),
+				    #"Waarde vervangen1" = Table.ReplaceValue(#"Volgorde van kolommen gewijzigd1","0","N/A",Replacer.ReplaceText,{"ProductStyle"}),
+				    #"Kolommen verwijderd3" = Table.RemoveColumns(#"Waarde vervangen1",{"SKUType"}),
+				    #"Ingevoegde tekst vóór scheidingsteken" = Table.AddColumn(#"Kolommen verwijderd3", "SKUType", each Text.BeforeDelimiter([ProductSKU], "-", 1), type text),
+				    #"Volgorde van kolommen gewijzigd2" = Table.ReorderColumns(#"Ingevoegde tekst vóór scheidingsteken",{"ProductKey", "ProductSubcategoryKey", "SKUType", "ProductSKU", "ProductName", "ModelName", "ProductDescription", "ProductColor", "ProductStyle", "ProductCost", "ProductPrice"}),
+				    #"Kolommen verwijderd4" = Table.RemoveColumns(#"Volgorde van kolommen gewijzigd2",{"SKUType"}),
+				    #"Ingevoegde tekst vóór scheidingsteken1" = Table.AddColumn(#"Kolommen verwijderd4", "Tekst vóór scheidingsteken", each Text.BeforeDelimiter([ProductSKU], "-", 1), type text),
+				    #"Namen van kolommen gewijzigd1" = Table.RenameColumns(#"Ingevoegde tekst vóór scheidingsteken1",{{"Tekst vóór scheidingsteken", "SKUType"}}),
+				    #"Volgorde van kolommen gewijzigd3" = Table.ReorderColumns(#"Namen van kolommen gewijzigd1",{"ProductKey", "ProductSubcategoryKey", "SKUType", "ProductSKU", "ProductName", "ModelName", "ProductDescription", "ProductColor", "ProductStyle", "ProductCost", "ProductPrice"})
+				in
+				    #"Volgorde van kolommen gewijzigd3"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

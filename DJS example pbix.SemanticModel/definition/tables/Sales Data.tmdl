@@ -1,0 +1,116 @@
+table 'Sales Data'
+	lineageTag: 9f56ed00-07fb-41b1-9b86-5e2dccd30f3f
+
+	column OrderDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4e1d2ca6-09a4-48b5-9feb-9cddc47cc50a
+		summarizeBy: none
+		sourceColumn: OrderDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column StockDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 16d5a168-6cd0-4b4b-aa6b-b6480c8a6499
+		summarizeBy: none
+		sourceColumn: StockDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column OrderNumber
+		dataType: string
+		lineageTag: 2f9ef950-de5c-4d26-8a04-25582c3072b3
+		summarizeBy: none
+		sourceColumn: OrderNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 148322d1-8717-43be-bc34-e923edc2a8dc
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerKey
+		dataType: int64
+		formatString: 0
+		lineageTag: baa564f5-f64e-4a78-8b35-40c7612cd6a3
+		summarizeBy: none
+		sourceColumn: CustomerKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column TerritoryKey
+		dataType: int64
+		formatString: 0
+		lineageTag: f3da0f21-e16f-47de-9ae1-64cf281f6ab3
+		summarizeBy: none
+		sourceColumn: TerritoryKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrderLineItem
+		dataType: int64
+		formatString: 0
+		lineageTag: eb47b3dc-0f10-434d-ba0a-2034dad38f0d
+		summarizeBy: sum
+		sourceColumn: OrderLineItem
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrderQuantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 5e3f37a5-f558-4f02-ad9d-565720734e67
+		summarizeBy: sum
+		sourceColumn: OrderQuantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Source.Name'
+		dataType: string
+		lineageTag: 5efe412d-a68a-4c16-9f70-c86ae86be1e5
+		summarizeBy: none
+		sourceColumn: Source.Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductPrice = RELATED('Product Lookup'[ProductPrice])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 3cf8280c-1f3a-48a2-8fa9-52250e153922
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Revenue = 'Sales Data'[ProductPrice] * 'Sales Data'[OrderQuantity]
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 960434d1-02b2-4601-af0a-433caf95e307
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Sales Data' = m
+		mode: import
+		source =
+				let
+				    Source = Folder.Files("C:\Users\Gebruiker\OneDrive - Universiteit Leiden\AdventureWorks Raw Data\Sales Data"),
+				    #"Filtered Hidden Files1" = Table.SelectRows(Source, each [Attributes]?[Hidden]? <> true),
+				    #"Invoke Custom Function1" = Table.AddColumn(#"Filtered Hidden Files1", "Transform File", each #"Transform File"([Content])),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Invoke Custom Function1", {"Name", "Source.Name"}),
+				    #"Removed Other Columns1" = Table.SelectColumns(#"Renamed Columns1", {"Source.Name", "Transform File"}),
+				    #"Expanded Table Column1" = Table.ExpandTableColumn(#"Removed Other Columns1", "Transform File", Table.ColumnNames(#"Transform File"(#"Sample File"))),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Expanded Table Column1",{{"Source.Name", type text}, {"OrderDate", type date}, {"StockDate", type date}, {"OrderNumber", type text}, {"ProductKey", Int64.Type}, {"CustomerKey", Int64.Type}, {"TerritoryKey", Int64.Type}, {"OrderLineItem", Int64.Type}, {"OrderQuantity", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

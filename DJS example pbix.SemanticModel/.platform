@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "DJS example pbix"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "abe48871-b287-446b-a80b-13d0b6893929"
+  }
+}
